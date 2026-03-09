@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casio Scientific Calculator – Bangladesh Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&family=Share+Tech+Mono&family=Noto+Sans+Bengali:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bd-green:#006a4e;--bd-red:#f42a41;--bd-gold:#d4a017;
+  --screen-bg:#b8d4a0;--screen-text:#0a2010;
+}
+body{
+  min-height:100vh;
+  background:#0a1a10;
+  background-image:radial-gradient(ellipse 80% 60% at 50% 0%,#0d2a1a,transparent 70%),
+    repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(0,106,78,.03) 40px,rgba(0,106,78,.03) 41px);
+  display:flex;flex-direction:column;align-items:center;
+  padding:16px 8px 40px;font-family:'Share Tech Mono',monospace;
+}
+.header{text-align:center;margin-bottom:12px;}
+.header-title{font-family:'Tiro Bangla',serif;font-size:22px;color:#f42a41;letter-spacing:2px;text-shadow:0 0 20px rgba(244,42,65,.4);}
+.header-sub{font-family:'Noto Sans Bengali',sans-serif;font-size:10px;color:#5a9a6a;letter-spacing:3px;margin-top:2px;}
+.flag-strip{width:340px;height:5px;border-radius:3px;background:linear-gradient(90deg,#006a4e 50%,#f42a41 50%);margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.4);}
+.model-bar{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:10px;max-width:360px;}
+.mbtn{background:#0d2a1a;color:#5a9a6a;border:1px solid #1a4a2a;border-radius:3px;padding:4px 9px;font-size:10px;cursor:pointer;font-family:'Share Tech Mono',monospace;transition:all .18s;}
+.mbtn:hover{background:#1a3a28;color:#a0d4a0;}
+.mbtn.active{background:#006a4e;color:#fff;border-color:#00aa7e;box-shadow:0 0 8px rgba(0,170,126,.4);}
+.ind-strip{display:flex;gap:8px;margin-bottom:10px;}
+.ind-pill{font-size:9px;padding:3px 10px;border-radius:10px;background:#0d2a1a;color:#2a5a3a;border:1px solid #1a3a28;letter-spacing:1.5px;transition:all .2s;}
+.ind-pill.on-shift{background:#d4a017;color:#000;border-color:#d4a017;box-shadow:0 0 10px rgba(212,160,23,.5);}
+.ind-pill.on-alpha{background:#f42a41;color:#fff;border-color:#f42a41;box-shadow:0 0 10px rgba(244,42,65,.5);}
+.ind-pill.on-mode{background:#006a4e;color:#fff;border-color:#00aa7e;}
+.calc{width:330px;background:linear-gradient(170deg,#16301e,#0e2218 50%,#091810);border-radius:14px 14px 28px 28px;padding:16px 14px 22px;box-shadow:0 12px 40px rgba(0,0,0,.7),0 0 0 2px #1e4a2e,0 0 0 4px #0a2014,inset 0 1px 0 rgba(255,255,255,.06);position:relative;}
+.calc::before{content:'';position:absolute;top:12px;right:16px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle,#f42a41,#c01030);box-shadow:0 0 8px rgba(244,42,65,.5);opacity:.7;}
+.brand-bar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;padding-right:24px;}
+.brand-casio{font-family:'Tiro Bangla',serif;font-size:20px;font-weight:700;color:#00cc88;letter-spacing:4px;text-shadow:0 0 12px rgba(0,204,136,.4);}
+.brand-model-name{font-size:11px;color:#f42a41;letter-spacing:1px;display:block;}
+.brand-model-sub{font-size:8px;color:#5a9a6a;letter-spacing:1px;}
+.screen-shell{background:#0a1e10;border-radius:7px;padding:4px;margin-bottom:13px;box-shadow:inset 0 3px 10px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.04);border:1px solid #1a3a20;}
+.screen{background:var(--screen-bg);border-radius:5px;padding:8px 10px 6px;min-height:82px;position:relative;overflow:hidden;box-shadow:inset 0 1px 4px rgba(0,0,0,.3);}
+.screen::after{content:'';position:absolute;top:0;left:0;right:0;height:35%;background:linear-gradient(180deg,rgba(255,255,255,.18),transparent);pointer-events:none;}
+.sc-inds{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:3px;}
+.sc-ind{font-size:7.5px;color:var(--screen-text);opacity:.2;font-weight:700;transition:opacity .2s;}
+.sc-ind.lit{opacity:1;}
+.sc-expr{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--screen-text);min-height:14px;opacity:.65;word-break:break-all;line-height:1.3;}
+.sc-main{font-family:'Share Tech Mono',monospace;font-size:28px;color:var(--screen-text);text-align:right;letter-spacing:2px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;}
+.sc-mode{font-size:7px;color:var(--screen-text);opacity:.5;text-align:right;margin-top:2px;}
+.deco{height:2px;background:linear-gradient(90deg,transparent,#006a4e 30%,#f42a41 70%,transparent);margin:10px 0 12px;border-radius:1px;opacity:.5;}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;}
+.btn{background:linear-gradient(170deg,#224433,#162d22);color:#a0c8a8;border:none;border-radius:4px;height:36px;font-family:'Share Tech Mono',monospace;font-size:12px;cursor:pointer;position:relative;box-shadow:0 3px 0 #061008,0 4px 6px rgba(0,0,0,.5);transition:transform .07s,box-shadow .07s;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;overflow:hidden;border-top:1px solid rgba(255,255,255,.06);user-select:none;}
+.btn:hover{background:linear-gradient(170deg,#2a5540,#1e3a2c);color:#c8e8c8;}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #061008,0 2px 3px rgba(0,0,0,.5);}
+.slbl{font-size:6.5px;color:#d4a017;position:absolute;top:3px;left:0;right:0;text-align:center;opacity:.85;}
+.mlbl{position:relative;z-index:1;}
+.btn-eq{background:linear-gradient(170deg,#c01030,#8a0820);color:#fff;font-size:18px;box-shadow:0 3px 0 #400010,0 4px 8px rgba(0,0,0,.6);}
+.btn-eq:hover{background:linear-gradient(170deg,#e01840,#a00c28);}
+.btn-eq:active{box-shadow:0 1px 0 #400010;}
+.btn-op{background:linear-gradient(170deg,#0d3a28,#08261a);color:#00cc88;box-shadow:0 3px 0 #030e08,0 4px 6px rgba(0,0,0,.5);}
+.btn-op:hover{background:linear-gradient(170deg,#144d35,#0d3024);}
+.btn-num{background:linear-gradient(170deg,#1e3a2c,#142818);color:#e8f8e8;font-size:15px;box-shadow:0 3px 0 #060f08,0 4px 6px rgba(0,0,0,.5);}
+.btn-num:hover{background:linear-gradient(170deg,#284e3a,#1c3224);}
+.btn-func{background:linear-gradient(170deg,#162d22,#0e1e16);color:#8abf9a;font-size:11px;box-shadow:0 3px 0 #050e07,0 4px 6px rgba(0,0,0,.5);}
+.btn-func:hover{background:linear-gradient(170deg,#1e3a2c,#14261a);color:#a8d4b0;}
+.btn-shift{background:linear-gradient(170deg,#3a2800,#281a00);color:#d4a017;box-shadow:0 3px 0 #100900,0 4px 6px rgba(0,0,0,.5);}
+.btn-shift.on{background:linear-gradient(170deg,#d4a017,#a07810);color:#000;}
+.btn-alpha{background:linear-gradient(170deg,#3a0a14,#28060e);color:#f47a8a;box-shadow:0 3px 0 #100308,0 4px 6px rgba(0,0,0,.5);}
+.btn-alpha.on{background:linear-gradient(170deg,#f42a41,#c01030);color:#fff;}
+.btn-ac{background:linear-gradient(170deg,#3a1010,#280808);color:#ff6060;box-shadow:0 3px 0 #100303,0 4px 6px rgba(0,0,0,.5);}
+.btn-ac:hover{background:linear-gradient(170deg,#4e1414,#340c0c);}
+.btn-del{background:linear-gradient(170deg,#302010,#201408);color:#ffa060;box-shadow:0 3px 0 #0e0803,0 4px 6px rgba(0,0,0,.5);}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.shake{animation:shake .3s ease;}
+@keyframes ripple{to{transform:scale(4);opacity:0;}}
+.rip{position:absolute;border-radius:50%;width:20px;height:20px;background:rgba(255,255,255,.15);transform:scale(0);animation:ripple .4s linear;pointer-events:none;}
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:50;display:none;align-items:center;justify-content:center;}
+.modal-bg.show{display:flex;}
+.modal{background:#0e2218;border:1px solid #006a4e;border-radius:10px;padding:18px 20px;min-width:220px;box-shadow:0 12px 40px rgba(0,0,0,.8);}
+.modal h3{font-size:10px;color:#00cc88;letter-spacing:3px;margin-bottom:10px;border-bottom:1px solid #1a4a2e;padding-bottom:6px;}
+.mopt{display:flex;justify-content:space-between;padding:6px 4px;font-size:11px;color:#8abf9a;border-bottom:1px solid #1a4a2e;cursor:pointer;transition:color .15s;}
+.mopt:hover{color:#e8f8e8;}
+.mopt.cur{color:#00cc88;}
+.mopt .mn{color:#d4a017;}
+.msec{font-size:8px;color:#3a6a4a;letter-spacing:2px;padding:6px 0 2px;}
+.close-modal{margin-top:10px;width:100%;background:#006a4e;color:#fff;border:none;border-radius:4px;padding:6px;font-family:'Share Tech Mono',monospace;font-size:11px;cursor:pointer;letter-spacing:1px;}
+.close-modal:hover{background:#00aa7e;}
+/* Panels */
+.panel{display:none;background:#0e2218;border:1px solid #1a4a2e;border-radius:8px;padding:12px;margin-top:8px;font-size:11px;color:#8abf9a;width:330px;}
+.panel.show{display:block;}
+.panel h4{color:#00cc88;font-size:10px;letter-spacing:2px;margin-bottom:8px;}
+.panel input{background:#0a1a10;border:1px solid #1a4a2e;color:#e8f8e8;border-radius:3px;padding:4px 6px;font-family:'Share Tech Mono',monospace;font-size:11px;width:100%;margin-bottom:5px;outline:none;}
+.panel input:focus{border-color:#006a4e;}
+.panel button{background:#006a4e;color:#fff;border:none;border-radius:3px;padding:5px 10px;font-family:'Share Tech Mono',monospace;font-size:10px;cursor:pointer;margin-right:4px;margin-top:2px;}
+.panel button:hover{background:#00aa7e;}
+.panel .res{background:#0a1a10;border:1px solid #1a4a2e;border-radius:3px;padding:6px;margin-top:6px;color:#00cc88;font-size:11px;min-height:28px;white-space:pre-wrap;}
+.tip{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#006a4e;color:#fff;font-size:10px;padding:5px 14px;border-radius:20px;opacity:0;transition:opacity .3s;pointer-events:none;letter-spacing:.5px;z-index:300;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">বাংলাদেশ ক্যালকুলেটর</div>
+  <div class="header-sub">CASIO SCIENTIFIC · APPROVED MODELS · GITHUB PAGES</div>
+</div>
+<div class="flag-strip"></div>
+
+<div class="model-bar">
+  <button class="mbtn" onclick="setModel('FX-82MS',this)">FX-82MS</button>
+  <button class="mbtn" onclick="setModel('FX-100MS',this)">FX-100MS</button>
+  <button class="mbtn" onclick="setModel('FX-570MS',this)">FX-570MS</button>
+  <button class="mbtn" onclick="setModel('FX-991MS',this)">FX-991MS</button>
+  <button class="mbtn" onclick="setModel('FX-991ES',this)">FX-991ES+</button>
+  <button class="mbtn active" onclick="setModel('FX-991EX',this)">FX-991EX</button>
+  <button class="mbtn" onclick="setModel('FX-991CW',this)">FX-991CW</button>
+</div>
+
+<div class="ind-strip">
+  <div class="ind-pill" id="iShift">SHIFT</div>
+  <div class="ind-pill" id="iAlpha">ALPHA</div>
+  <div class="ind-pill on-mode" id="iMode">COMP</div>
+  <div class="ind-pill" id="iAngle" style="border-color:#1a3a28;color:#5a9a6a">DEG</div>
+</div>
+
+<div class="calc">
+  <div class="calc::before"></div>
+  <div class="brand-bar">
+    <div class="brand-casio">CASIO</div>
+    <div>
+      <span class="brand-model-name" id="bName">fx-991EX</span>
+      <span class="brand-model-sub" id="bSub">ClassWiz</span>
+    </div>
+  </div>
+
+  <div class="screen-shell">
+    <div class="screen" id="scr">
+      <div class="sc-inds">
+        <span class="sc-ind" id="iS">S</span>
+        <span class="sc-ind" id="iA">A</span>
+        <span class="sc-ind" id="iMem">M</span>
+        <span class="sc-ind lit" id="iDeg">D</span>
+        <span class="sc-ind" id="iRad">R</span>
+        <span class="sc-ind" id="iGra">G</span>
+        <span class="sc-ind" id="iFix">Fix</span>
+        <span class="sc-ind" id="iSci">Sci</span>
+        <span class="sc-ind lit" id="iNrm">Norm</span>
+        <span class="sc-ind" id="iHyp">HYP</span>
+      </div>
+      <div class="sc-expr" id="exprD"></div>
+      <div class="sc-main" id="mainD">0</div>
+      <div class="sc-mode" id="modeD">COMP · DEG</div>
+    </div>
+  </div>
+
+  <div class="deco"></div>
+
+  <div class="grid">
+    <!-- Row 1: Control -->
+    <button class="btn btn-shift" id="bShift" onclick="doShift()">
+      <span class="mlbl" style="font-size:10px">SHIFT</span>
+    </button>
+    <button class="btn btn-alpha" id="bAlpha" onclick="doAlpha()">
+      <span class="mlbl" style="font-size:10px">ALPHA</span>
+    </button>
+    <button class="btn btn-func" onclick="openMode()">
+      <span class="slbl">SETUP</span>
+      <span class="mlbl">MODE</span>
+    </button>
+    <button class="btn btn-func" onclick="doArrow('L')">
+      <span class="slbl">INS</span>
+      <span class="mlbl">◄</span>
+    </button>
+    <button class="btn btn-func" onclick="doArrow('R')">
+      <span class="slbl">DEL▸</span>
+      <span class="mlbl">►</span>
+    </button>
+
+    <!-- Row 2: Trig -->
+    <button class="btn btn-func" onclick="doF('sin')">
+      <span class="slbl">sin⁻¹</span>
+      <span class="mlbl">sin</span>
+    </button>
+    <button class="btn btn-func" onclick="doF('cos')">
+      <span class="slbl">cos⁻¹</span>
+      <span class="mlbl">cos</span>
+    </button>
+    <button class="btn btn-func" onclick="doF('tan')">
+      <span class="slbl">tan⁻¹</span>
+      <span class="mlbl">tan</span>
+    </button>
+    <button class="btn btn-func" onclick="doF('log')">
+      <span class="slbl">10ˣ</span>
+      <span class="mlbl">log</span>
+    </button>
+    <button class="btn btn-func" onclick="doF('ln')">
+      <span class="slbl">eˣ</span>
+      <span class="mlbl">ln</span>
+    </button>
+
+    <!-- Row 3: Power/Root -->
+    <button class="btn btn-func" onclick="doF('sqrt')">
+      <span class="slbl">x²</span>
+      <span class="mlbl">√</span>
+    </button>
+    <button class="btn btn-func" onclick="doF('cbrt')">
+      <span class="slbl">x³</span>
+      <span class="mlbl">∛</span>
+    </button>
+    <button class="btn btn-func" onclick="doF('xpow')">
+      <span class="slbl">ˣ√y</span>
+      <span class="mlbl">xʸ</span>
+    </button>
+    <button class="btn btn-func" onclick="doF('logb')">
+      <span class="slbl">Abs</span>
+      <span class="mlbl" style="font-size:10px">log▫</span>
+    </button>
+    <button class="btn btn-func" onclick="doENG()">
+      <span class="slbl">←ENG</span>
+      <span class="mlbl">ENG</span>
+    </button>
+
+    <!-- Row 4: Misc functions -->
+    <button class="btn btn-func" onclick="doF('frac')">
+      <span class="slbl" style="font-size:5.5px">d/c⟺b/c</span>
+      <span class="mlbl" style="font-size:10px">a b/c</span>
+    </button>
+    <button class="btn btn-func" onclick="doF('recip')">
+      <span class="slbl">nPr</span>
+      <span class="mlbl">x⁻¹</span>
+    </button>
+    <button class="btn btn-func" onclick="doF('pct')">
+      <span class="slbl">nCr</span>
+      <span class="mlbl">%</span>
+    </button>
+    <button class="btn btn-func" onclick="doF('fact')">
+      <span class="slbl">Ran#</span>
+      <span class="mlbl">x!</span>
+    </button>
+    <button class="btn btn-func" onclick="doF('hyp')">
+      <span class="slbl">HYP OFF</span>
+      <span class="mlbl">HYP</span>
+    </button>
+
+    <!-- Row 5: Memory / AC / DEL -->
+    <button class="btn btn-func" onclick="doRCL()">
+      <span class="slbl">STO</span>
+      <span class="mlbl">RCL</span>
+    </button>
+    <button class="btn btn-func" onclick="doMplus()">
+      <span class="slbl">M−</span>
+      <span class="mlbl">M+</span>
+    </button>
+    <button class="btn btn-func" onclick="doAns()">
+      <span class="slbl">(−)</span>
+      <span class="mlbl">Ans</span>
+    </button>
+    <button class="btn btn-ac" onclick="doAC()">
+      <span class="slbl">OFF</span>
+      <span class="mlbl">AC</span>
+    </button>
+    <button class="btn btn-del" onclick="doDEL()">
+      <span class="slbl">INS</span>
+      <span class="mlbl">DEL</span>
+    </button>
+
+    <!-- Row 6 -->
+    <button class="btn btn-num" onclick="nIn('7')"><span class="mlbl">7</span></button>
+    <button class="btn btn-num" onclick="nIn('8')"><span class="mlbl">8</span></button>
+    <button class="btn btn-num" onclick="nIn('9')"><span class="mlbl">9</span></button>
+    <button class="btn btn-op"  onclick="oIn('÷')"><span class="mlbl">÷</span></button>
+    <button class="btn btn-func" onclick="oIn('(')" >
+      <span class="slbl">[</span><span class="mlbl">(</span>
+    </button>
+
+    <!-- Row 7 -->
+    <button class="btn btn-num" onclick="nIn('4')"><span class="mlbl">4</span></button>
+    <button class="btn btn-num" onclick="nIn('5')"><span class="mlbl">5</span></button>
+    <button class="btn btn-num" onclick="nIn('6')"><span class="mlbl">6</span></button>
+    <button class="btn btn-op"  onclick="oIn('×')"><span class="mlbl">×</span></button>
+    <button class="btn btn-func" onclick="oIn(')')">
+      <span class="slbl">]</span><span class="mlbl">)</span>
+    </button>
+
+    <!-- Row 8 -->
+    <button class="btn btn-num" onclick="nIn('1')"><span class="mlbl">1</span></button>
+    <button class="btn btn-num" onclick="nIn('2')"><span class="mlbl">2</span></button>
+    <button class="btn btn-num" onclick="nIn('3')"><span class="mlbl">3</span></button>
+    <button class="btn btn-op"  onclick="oIn('−')"><span class="mlbl">−</span></button>
+    <button class="btn btn-func" onclick="doF('deg')">
+      <span class="slbl">←°'"</span>
+      <span class="mlbl">°'"</span>
+    </button>
+
+    <!-- Row 9 -->
+    <button class="btn btn-num" onclick="nIn('0')"><span class="mlbl">0</span></button>
+    <button class="btn btn-num" onclick="nDot()"><span class="mlbl">.</span></button>
+    <button class="btn btn-func" onclick="doSci()">
+      <span class="slbl">π</span>
+      <span class="mlbl" style="font-size:9px">×10ˣ</span>
+    </button>
+    <button class="btn btn-op"  onclick="oIn('+')"><span class="mlbl">+</span></button>
+    <button class="btn btn-eq"  onclick="doCalc()"><span class="mlbl">=</span></button>
+  </div>
+</div>
+
+<!-- Mode panels -->
+<div class="panel" id="pStat">
+  <h4>STAT — DATA INPUT</h4>
+  <div id="statList" style="max-height:100px;overflow-y:auto;font-size:10px;color:#5a9a6a;margin-bottom:6px;"></div>
+  <input type="number" id="sX" placeholder="x value">
+  <input type="number" id="sF" placeholder="Frequency (default 1)">
+  <div><button onclick="statAdd()">Add</button><button onclick="statClear()">Clear</button><button onclick="statCalc()">Calculate</button></div>
+  <div class="res" id="rStat"></div>
+</div>
+
+<div class="panel" id="pEqn">
+  <h4>EQN — QUADRATIC ax²+bx+c=0</h4>
+  <input type="number" id="eA" placeholder="a"><input type="number" id="eB" placeholder="b"><input type="number" id="eC" placeholder="c">
+  <div style="margin-top:4px;">
+    <button onclick="solveQ()">Solve Quadratic</button>
+    <button onclick="solveCubic()">Cubic</button>
+  </div>
+  <div id="eCubic" style="display:none;margin-top:6px;">
+    <input type="number" id="eD" placeholder="d (cubic term)">
+  </div>
+  <div class="res" id="rEqn"></div>
+</div>
+
+<div class="panel" id="pMatrix">
+  <h4>MATRIX — 2×2 / 3×3</h4>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-bottom:6px;">
+    <input type="number" id="m00" placeholder="a₁₁"><input type="number" id="m01" placeholder="a₁₂"><input type="number" id="m02" placeholder="a₁₃">
+    <input type="number" id="m10" placeholder="a₂₁"><input type="number" id="m11" placeholder="a₂₂"><input type="number" id="m12" placeholder="a₂₃">
+    <input type="number" id="m20" placeholder="a₃₁"><input type="number" id="m21" placeholder="a₃₂"><input type="number" id="m22" placeholder="a₃₃">
+  </div>
+  <div><button onclick="matOp('det2')">Det 2×2</button><button onclick="matOp('det3')">Det 3×3</button><button onclick="matOp('inv')">Inv 2×2</button><button onclick="matOp('tr')">Transpose</button></div>
+  <div class="res" id="rMat"></div>
+</div>
+
+<div class="panel" id="pTable">
+  <h4>TABLE — f(x)</h4>
+  <input type="text" id="tExpr" placeholder="f(x) e.g. x**2 + 2*x">
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;">
+    <input type="number" id="tStart" placeholder="Start"><input type="number" id="tEnd" placeholder="End"><input type="number" id="tStep" placeholder="Step">
+  </div>
+  <div style="margin-top:4px;"><button onclick="genTable()">Generate Table</button></div>
+  <div class="res" id="rTable" style="max-height:130px;overflow-y:auto;font-size:10px;"></div>
+</div>
+
+<div class="panel" id="pVec">
+  <h4>VECTOR — 3D</h4>
+  <div style="font-size:9px;color:#5a9a6a;margin-bottom:4px;">Vector A</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;">
+    <input type="number" id="ax" placeholder="x"><input type="number" id="ay" placeholder="y"><input type="number" id="az" placeholder="z">
+  </div>
+  <div style="font-size:9px;color:#5a9a6a;margin:4px 0;">Vector B</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;">
+    <input type="number" id="bx" placeholder="x"><input type="number" id="by" placeholder="y"><input type="number" id="bz" placeholder="z">
+  </div>
+  <div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;">
+    <button onclick="vOp('add')">A+B</button><button onclick="vOp('sub')">A−B</button>
+    <button onclick="vOp('dot')">A·B</button><button onclick="vOp('cross')">A×B</button>
+    <button onclick="vOp('magA')">|A|</button><button onclick="vOp('magB')">|B|</button>
+    <button onclick="vOp('angle')">Angle</button>
+  </div>
+  <div class="res" id="rVec"></div>
+</div>
+
+<!-- Mode Modal -->
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeMode()">
+  <div class="modal">
+    <h3>⚙ CALCULATOR MODE</h3>
+    <div class="msec">CALCULATION MODE</div>
+    <div class="mopt cur" id="mCOMP" onclick="selMode('COMP',this)"><span>COMP</span><span class="mn">1</span></div>
+    <div class="mopt" id="mSTAT" onclick="selMode('STAT',this)"><span>STAT</span><span class="mn">2</span></div>
+    <div class="mopt" id="mTABLE" onclick="selMode('TABLE',this)"><span>TABLE</span><span class="mn">3</span></div>
+    <div class="mopt" id="mEQN" onclick="selMode('EQN',this)"><span>EQN</span><span class="mn">4</span></div>
+    <div class="mopt" id="mMATRIX" onclick="selMode('MATRIX',this)"><span>MATRIX</span><span class="mn">5</span></div>
+    <div class="mopt" id="mVECTOR" onclick="selMode('VECTOR',this)"><span>VECTOR</span><span class="mn">6</span></div>
+    <div class="msec">ANGLE UNIT</div>
+    <div class="mopt" onclick="setAngle('DEG')"><span>Degrees</span><span class="mn">D</span></div>
+    <div class="mopt" onclick="setAngle('RAD')"><span>Radians</span><span class="mn">R</span></div>
+    <div class="mopt" onclick="setAngle('GRAD')"><span>Gradians</span><span class="mn">G</span></div>
+    <div class="msec">DISPLAY FORMAT</div>
+    <div class="mopt" onclick="setFmt('NORM')"><span>Normal</span><span class="mn">N</span></div>
+    <div class="mopt" onclick="setFmt('FIX2')"><span>Fix 2</span><span class="mn">F2</span></div>
+    <div class="mopt" onclick="setFmt('FIX4')"><span>Fix 4</span><span class="mn">F4</span></div>
+    <div class="mopt" onclick="setFmt('SCI3')"><span>Sci 3</span><span class="mn">S3</span></div>
+    <button class="close-modal" onclick="closeMode()">CLOSE</button>
+  </div>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<script>
+const S={
+  expr:'',display:'0',shift:false,alpha:false,hyp:false,
+  ans:0,mem:0,mode:'COMP',angle:'DEG',fmt:'NORM',
+  isResult:false,statData:[],model:'FX-991EX'
+};
+const MODELS={
+  'FX-82MS':{name:'fx-82MS',sub:'S-V.P.A.M.',modes:['COMP','STAT']},
+  'FX-100MS':{name:'fx-100MS',sub:'S-V.P.A.M.',modes:['COMP','STAT','EQN']},
+  'FX-570MS':{name:'fx-570MS',sub:'S-V.P.A.M.',modes:['COMP','STAT','EQN','MATRIX']},
+  'FX-991MS':{name:'fx-991MS',sub:'S-V.P.A.M.',modes:['COMP','STAT','EQN','MATRIX','VECTOR']},
+  'FX-991ES':{name:'fx-991ES+',sub:'Natural-V.P.A.M.',modes:['COMP','STAT','TABLE','EQN','MATRIX','VECTOR']},
+  'FX-991EX':{name:'fx-991EX',sub:'ClassWiz',modes:['COMP','STAT','TABLE','EQN','MATRIX','VECTOR']},
+  'FX-991CW':{name:'fx-991CW',sub:'ClassWiz Next',modes:['COMP','STAT','TABLE','EQN','MATRIX','VECTOR']},
+};
+
+function setModel(m,el){
+  S.model=m;
+  document.querySelectorAll('.mbtn').forEach(b=>b.classList.remove('active'));
+  if(el)el.classList.add('active');
+  document.getElementById('bName').textContent=MODELS[m].name;
+  document.getElementById('bSub').textContent=MODELS[m].sub;
+  doAC();clearMods();
+}
+
+function doShift(){
+  S.shift=!S.shift;S.alpha=false;
+  document.getElementById('bShift').classList.toggle('on',S.shift);
+  document.getElementById('bAlpha').classList.remove('on');
+  document.getElementById('iShift').classList.toggle('on-shift',S.shift);
+  document.getElementById('iAlpha').classList.remove('on-alpha');
+  document.getElementById('iS').classList.toggle('lit',S.shift);
+  document.getElementById('iA').classList.remove('lit');
+}
+function doAlpha(){
+  S.alpha=!S.alpha;S.shift=false;
+  document.getElementById('bAlpha').classList.toggle('on',S.alpha);
+  document.getElementById('bShift').classList.remove('on');
+  document.getElementById('iAlpha').classList.toggle('on-alpha',S.alpha);
+  document.getElementById('iShift').classList.remove('on-shift');
+  document.getElementById('iA').classList.toggle('lit',S.alpha);
+  document.getElementById('iS').classList.remove('lit');
+}
+function clearMods(){
+  S.shift=false;S.alpha=false;
+  document.getElementById('bShift').classList.remove('on');
+  document.getElementById('bAlpha').classList.remove('on');
+  document.getElementById('iShift').classList.remove('on-shift');
+  document.getElementById('iAlpha').classList.remove('on-alpha');
+  document.getElementById('iS').classList.remove('lit');
+  document.getElementById('iA').classList.remove('lit');
+}
+
+function updDisp(){
+  document.getElementById('mainD').textContent=S.display;
+  document.getElementById('exprD').textContent=S.expr;
+  document.getElementById('modeD').textContent=S.mode+' · '+S.angle;
+  document.getElementById('iMode').textContent=S.mode;
+  document.getElementById('iAngle').textContent=S.angle;
+  document.getElementById('iDeg').classList.toggle('lit',S.angle==='DEG');
+  document.getElementById('iRad').classList.toggle('lit',S.angle==='RAD');
+  document.getElementById('iGra').classList.toggle('lit',S.angle==='GRAD');
+  document.getElementById('iMem').classList.toggle('lit',S.mem!==0);
+  document.getElementById('iFix').classList.toggle('lit',S.fmt.startsWith('FIX'));
+  document.getElementById('iSci').classList.toggle('lit',S.fmt.startsWith('SCI'));
+  document.getElementById('iNrm').classList.toggle('lit',S.fmt==='NORM');
+  document.getElementById('iHyp').classList.toggle('lit',S.hyp);
+}
+function showErr(m='Math ERROR'){
+  S.display=m;S.expr='';S.isResult=true;updDisp();
+  document.getElementById('scr').classList.add('shake');
+  setTimeout(()=>document.getElementById('scr').classList.remove('shake'),350);
+}
+function tip(m){
+  const t=document.getElementById('tip');
+  t.textContent=m;t.style.opacity='1';
+  setTimeout(()=>t.style.opacity='0',1500);
+}
+
+function nIn(n){
+  if(S.shift&&n==='0'){S.expr+='π';S.display='π';clearMods();updDisp();return;}
+  clearMods();
+  if(S.isResult){S.expr='';S.display='';S.isResult=false;}
+  if(S.display==='0'&&n!=='.'){S.display=n;}
+  else if(S.display.length<14){S.display+=n;}
+  S.expr+=n;updDisp();
+}
+function nDot(){
+  clearMods();
+  if(S.isResult){S.expr='0';S.display='0';S.isResult=false;}
+  if(!S.display.includes('.')){S.display+='.';S.expr+='.';}
+  updDisp();
+}
+function oIn(op){
+  clearMods();
+  if(S.isResult)S.isResult=false;
+  S.expr+=op;S.display=op;updDisp();
+}
+
+function doF(fn){
+  const sh=S.shift;clearMods();
+  if(S.isResult)S.isResult=false;
+  const M={
+    sin:{n:'sin(',s:'sin⁻¹('},cos:{n:'cos(',s:'cos⁻¹('},tan:{n:'tan(',s:'tan⁻¹('},
+    log:{n:'log(',s:'10^('},ln:{n:'ln(',s:'e^('},
+    sqrt:{n:'√(',s:'x²→'},cbrt:{n:'∛(',s:'x³→'},
+    xpow:{n:'^',s:'ROOT('},logb:{n:'logB(',s:'Abs('},
+    frac:{n:'÷',s:'FRAC→'},recip:{n:'^(-1)',s:'nPr('},
+    pct:{n:'%',s:'nCr('},fact:{n:'!',s:'Ran→'},
+    deg:{n:'°',s:'DMS→'},
+  };
+  if(fn==='hyp'){S.hyp=!S.hyp;tip('HYP '+(S.hyp?'ON':'OFF'));updDisp();return;}
+  if(fn==='fact'&&sh){const r=Math.random();const v=r.toFixed(3);S.expr+=v;S.display=v;updDisp();return;}
+  const f=M[fn];if(!f)return;
+  // special actions
+  if(fn==='sqrt'&&sh){// square the current
+    try{const v=parseFloat(S.display);if(!isNaN(v)){const r=v*v;S.display=fmtN(r);S.expr=r.toString();S.isResult=true;updDisp();}return;}catch{}
+  }
+  if(fn==='cbrt'&&sh){try{const v=parseFloat(S.display);if(!isNaN(v)){const r=v*v*v;S.display=fmtN(r);S.expr=r.toString();S.isResult=true;updDisp();}return;}catch{}}
+  if(fn==='deg'&&sh){// convert decimal to DMS
+    try{const v=parseFloat(S.display);if(!isNaN(v)){const d=Math.floor(v);const mf=(v-d)*60;const m2=Math.floor(mf);const s2=((mf-m2)*60).toFixed(2);S.display=`${d}°${m2}'${s2}"`;S.isResult=true;updDisp();}return;}catch{}
+  }
+  const tok=sh?f.s:f.n;
+  S.expr+=tok;S.display=tok;updDisp();
+}
+
+function doSci(){
+  if(S.shift){clearMods();S.expr+='π';S.display='π';updDisp();return;}
+  clearMods();S.expr+='×10^';S.display='×10^';updDisp();
+}
+function doENG(){
+  clearMods();
+  const v=parseFloat(S.display);
+  if(isNaN(v)){return;}
+  if(v===0){S.display='0×10^0';updDisp();return;}
+  const e=Math.floor(Math.log10(Math.abs(v)));
+  const eng=Math.floor(e/3)*3;
+  const mant=v/Math.pow(10,eng);
+  S.display=parseFloat(mant.toPrecision(6))+'×10^'+eng;
+  updDisp();
+}
+function doRCL(){
+  if(S.shift){S.mem=parseFloat(S.display)||0;clearMods();updDisp();tip('STO → M = '+S.mem);}
+  else{clearMods();S.expr+=S.mem;S.display=String(S.mem);updDisp();}
+}
+function doMplus(){
+  if(S.shift){S.mem-=parseFloat(S.display)||0;clearMods();tip('M− = '+S.mem);}
+  else{S.mem+=parseFloat(S.display)||0;tip('M+ = '+S.mem);}
+  updDisp();
+}
+function doAns(){
+  if(S.shift){
+    clearMods();
+    const cur=S.expr.trim();
+    if(cur&&!S.isResult){S.expr='-('+cur+')';S.display='-...';}
+    else{S.expr='-';S.display='-';}
+    updDisp();return;
+  }
+  clearMods();
+  const a=fmtN(S.ans);S.expr+=a;S.display=a;updDisp();
+}
+function doAC(){
+  if(S.shift){S.ans=0;S.mem=0;clearMods();tip('Memory cleared');}
+  S.display='0';S.expr='';S.isResult=false;clearMods();updDisp();
+}
+function doDEL(){
+  if(S.isResult)return;
+  S.display=S.display.length>1?S.display.slice(0,-1):'0';
+  S.expr=S.expr.length>0?S.expr.slice(0,-1):'';
+  updDisp();
+}
+function doArrow(d){if(d==='R'&&S.shift){doDEL();}}
+
+function fmtN(n){
+  if(isNaN(n)||!isFinite(n))return n.toString();
+  if(S.fmt==='FIX2')return parseFloat(n.toFixed(2)).toString();
+  if(S.fmt==='FIX4')return parseFloat(n.toFixed(4)).toString();
+  if(S.fmt==='SCI3')return n.toExponential(3).replace('e+','×10^').replace('e','×10^');
+  if(Number.isInteger(n)&&Math.abs(n)<1e15)return n.toString();
+  let s=parseFloat(n.toPrecision(10)).toString();
+  if(s.length>14)s=n.toExponential(6).replace('e+','×10^').replace('e-','×10^-').replace('e','×10^');
+  return s;
+}
+
+function doCalc(){
+  clearMods();
+  if(!S.expr)return;
+  try{
+    const r=evalE(S.expr);
+    if(r===null||r===undefined||isNaN(r))throw 0;
+    if(!isFinite(r)){showErr('Math ERROR');return;}
+    S.ans=r;S.isResult=true;
+    S.display=fmtN(r);updDisp();
+  }catch{showErr('Math ERROR');}
+}
+
+function evalE(raw){
+  let e=raw
+    .replace(/÷/g,'/').replace(/×10\^(-?\d+)/g,'*Math.pow(10,$1)')
+    .replace(/×/g,'*').replace(/−/g,'-')
+    .replace(/π/g,'(Math.PI)').replace(/\be\b(?!\^)/g,'(Math.E)')
+    .replace(/\^/g,'**')
+    .replace(/sin⁻¹\(/g,'_ASIN(').replace(/cos⁻¹\(/g,'_ACOS(').replace(/tan⁻¹\(/g,'_ATAN(')
+    .replace(/sin\(/g,'_SIN(').replace(/cos\(/g,'_COS(').replace(/tan\(/g,'_TAN(')
+    .replace(/log\(/g,'_LOG(').replace(/ln\(/g,'_LN(')
+    .replace(/√\(/g,'_SQRT(').replace(/∛\(/g,'_CBRT(')
+    .replace(/10\^\(/g,'_POW10(').replace(/e\^\(/g,'_EXP(')
+    .replace(/logB\(/g,'_LOGB(').replace(/Abs\(/g,'_ABS(')
+    .replace(/ROOT\(/g,'_ROOT(')
+    .replace(/nPr\(/g,'_NPR(').replace(/nCr\(/g,'_NCR(')
+    .replace(/(\d+(?:\.\d+)?)\s*%/g,'($1/100)')
+    .replace(/(\d+(?:\.\d+)?)°/g,'$1')
+    .replace(/(\d+(?:\.\d+)?)!/g,'_FACT($1)')
+    .replace(/\(\-1\)/g,'(-1)');
+
+  const toR=x=>S.angle==='DEG'?x*Math.PI/180:S.angle==='GRAD'?x*Math.PI/200:x;
+  const frR=x=>S.angle==='DEG'?x*180/Math.PI:S.angle==='GRAD'?x*200/Math.PI:x;
+  const h=S.hyp;
+  const fns={
+    _SIN:x=>h?Math.sinh(toR(x)):Math.sin(toR(x)),
+    _COS:x=>h?Math.cosh(toR(x)):Math.cos(toR(x)),
+    _TAN:x=>h?Math.tanh(toR(x)):Math.tan(toR(x)),
+    _ASIN:x=>frR(h?Math.asinh(x):Math.asin(x)),
+    _ACOS:x=>frR(h?Math.acosh(x):Math.acos(x)),
+    _ATAN:x=>frR(h?Math.atanh(x):Math.atan(x)),
+    _LOG:x=>Math.log10(x),_LN:x=>Math.log(x),
+    _SQRT:x=>Math.sqrt(x),_CBRT:x=>Math.cbrt(x),
+    _POW10:x=>Math.pow(10,x),_EXP:x=>Math.exp(x),
+    _ABS:x=>Math.abs(x),
+    _ROOT:(n,x)=>Math.pow(x,1/n),
+    _LOGB:(b,x)=>Math.log(x)/Math.log(b),
+    _NPR:(n,r)=>{let p=1;for(let i=0;i<r;i++)p*=(n-i);return p;},
+    _NCR:(n,r)=>{let p=1;for(let i=0;i<r;i++)p*=(n-i);let f=1;for(let i=1;i<=r;i++)f*=i;return p/f;},
+    _FACT:x=>{if(x<0||x>170)return Infinity;let r=1;for(let i=2;i<=Math.round(x);i++)r*=i;return r;},
+  };
+  const fn=new Function(...Object.keys(fns),'"use strict";return ('+e+');');
+  return fn(...Object.values(fns));
+}
+
+// Mode
+function openMode(){clearMods();document.getElementById('modalBg').classList.add('show');}
+function closeMode(){document.getElementById('modalBg').classList.remove('show');}
+function selMode(m,el){
+  const av=MODELS[S.model].modes;
+  if(!av.includes(m)){tip('Not available on '+S.model);closeMode();return;}
+  S.mode=m;
+  document.querySelectorAll('.mopt').forEach(x=>x.classList.remove('cur'));
+  if(el)el.classList.add('cur');
+  const pm={STAT:'pStat',EQN:'pEqn',MATRIX:'pMatrix',TABLE:'pTable',VECTOR:'pVec'};
+  ['pStat','pEqn','pMatrix','pTable','pVec'].forEach(id=>document.getElementById(id).classList.remove('show'));
+  if(pm[m])document.getElementById(pm[m]).classList.add('show');
+  updDisp();closeMode();
+}
+function setAngle(a){S.angle=a;updDisp();closeMode();}
+function setFmt(f){S.fmt=f;updDisp();closeMode();}
+
+// STAT
+function statAdd(){
+  const x=parseFloat(document.getElementById('sX').value);
+  const f=parseFloat(document.getElementById('sF').value)||1;
+  if(isNaN(x)){tip('Enter a value');return;}
+  S.statData.push({x,f});
+  document.getElementById('sX').value='';document.getElementById('sF').value='';
+  document.getElementById('statList').innerHTML=S.statData.map((r,i)=>`<div>${i+1}: x=${r.x} f=${r.f}</div>`).join('');
+}
+function statClear(){S.statData=[];document.getElementById('statList').innerHTML='';document.getElementById('rStat').textContent='';}
+function statCalc(){
+  if(!S.statData.length){document.getElementById('rStat').textContent='No data';return;}
+  let n=0,sx=0,sx2=0,minX=Infinity,maxX=-Infinity;
+  S.statData.forEach(r=>{n+=r.f;sx+=r.x*r.f;sx2+=r.x*r.x*r.f;if(r.x<minX)minX=r.x;if(r.x>maxX)maxX=r.x;});
+  const mean=sx/n,varP=sx2/n-mean*mean,varS=n>1?(sx2-sx*sx/n)/(n-1):0;
+  document.getElementById('rStat').textContent=`n = ${n}\nΣx = ${sx.toFixed(6)}\nΣx² = ${sx2.toFixed(6)}\nx̄ = ${mean.toFixed(8)}\nσ (pop) = ${Math.sqrt(varP).toFixed(8)}\ns (samp) = ${Math.sqrt(varS).toFixed(8)}\nMin = ${minX}  Max = ${maxX}`;
+  S.display=fmtN(mean);updDisp();
+}
+
+// EQN
+function solveQ(){
+  const a=parseFloat(document.getElementById('eA').value),b=parseFloat(document.getElementById('eB').value),c=parseFloat(document.getElementById('eC').value);
+  if(isNaN(a)||isNaN(b)||isNaN(c)||a===0){document.getElementById('rEqn').textContent='Invalid (a ≠ 0)';return;}
+  const d=b*b-4*a*c;
+  let txt;
+  if(d>0){const r1=(-b+Math.sqrt(d))/(2*a),r2=(-b-Math.sqrt(d))/(2*a);txt=`x₁ = ${fmtN(r1)}\nx₂ = ${fmtN(r2)}`;S.display=fmtN(r1);}
+  else if(d===0){const r=-b/(2*a);txt=`x = ${fmtN(r)}  (double)`;S.display=fmtN(r);}
+  else{const re=-b/(2*a),im=Math.sqrt(-d)/(2*a);txt=`x₁ = ${fmtN(re)} + ${fmtN(im)}i\nx₂ = ${fmtN(re)} − ${fmtN(im)}i`;S.display='COMPLEX';}
+  document.getElementById('rEqn').textContent=txt;updDisp();
+}
+function solveCubic(){
+  document.getElementById('eCubic').style.display='block';
+  const a=parseFloat(document.getElementById('eD').value)||0;
+  const b=parseFloat(document.getElementById('eA').value)||0;
+  const c=parseFloat(document.getElementById('eB').value)||0;
+  const d2=parseFloat(document.getElementById('eC').value)||0;
+  if(a===0){solveQ();return;}
+  // Cardano's method simplified
+  const p=(3*a*c-b*b)/(3*a*a);
+  const q=(2*b*b*b-9*a*b*c+27*a*a*d2)/(27*a*a*a);
+  const disc=-(4*p*p*p+27*q*q);
+  let txt='';
+  if(disc>0){
+    const m=2*Math.sqrt(-p/3);
+    for(let k=0;k<3;k++){const xk=m*Math.cos(1/3*Math.acos(3*q/(p*m))-2*Math.PI*k/3)-b/(3*a);txt+=`x${k+1} = ${fmtN(parseFloat(xk.toPrecision(8)))}\n`;}
+  }else{
+    const A=Math.cbrt(-q/2+Math.sqrt(q*q/4+p*p*p/27));
+    const B=Math.cbrt(-q/2-Math.sqrt(q*q/4+p*p*p/27));
+    const x1=A+B-b/(3*a);txt=`x₁ = ${fmtN(parseFloat(x1.toPrecision(8)))}\n(2 complex roots)`;
+  }
+  document.getElementById('rEqn').textContent=txt;
+}
+
+// MATRIX
+function gm(i,j){return parseFloat(document.getElementById('m'+i+j).value)||0;}
+function matOp(op){
+  const a=[[gm(0,0),gm(0,1)],[gm(1,0),gm(1,1)]];
+  if(op==='det2'){const d=a[0][0]*a[1][1]-a[0][1]*a[1][0];document.getElementById('rMat').textContent='det = '+fmtN(d);S.display=fmtN(d);updDisp();return;}
+  if(op==='det3'){
+    const b=[[gm(0,0),gm(0,1),gm(0,2)],[gm(1,0),gm(1,1),gm(1,2)],[gm(2,0),gm(2,1),gm(2,2)]];
+    const d=b[0][0]*(b[1][1]*b[2][2]-b[1][2]*b[2][1])-b[0][1]*(b[1][0]*b[2][2]-b[1][2]*b[2][0])+b[0][2]*(b[1][0]*b[2][1]-b[1][1]*b[2][0]);
+    document.getElementById('rMat').textContent='det = '+fmtN(d);S.display=fmtN(d);updDisp();return;
+  }
+  if(op==='inv'){
+    const d=a[0][0]*a[1][1]-a[0][1]*a[1][0];
+    if(d===0){document.getElementById('rMat').textContent='Singular — no inverse';return;}
+    const inv=[[a[1][1]/d,-a[0][1]/d],[-a[1][0]/d,a[0][0]/d]];
+    document.getElementById('rMat').textContent=`[ ${fmtN(inv[0][0])}   ${fmtN(inv[0][1])} ]\n[ ${fmtN(inv[1][0])}   ${fmtN(inv[1][1])} ]`;return;
+  }
+  if(op==='tr'){
+    document.getElementById('rMat').textContent=`[ ${a[0][0]}   ${a[1][0]} ]\n[ ${a[0][1]}   ${a[1][1]} ]`;
+  }
+}
+
+// TABLE
+function genTable(){
+  const expr=document.getElementById('tExpr').value;
+  const st=parseFloat(document.getElementById('tStart').value);
+  const en=parseFloat(document.getElementById('tEnd').value);
+  const sp=parseFloat(document.getElementById('tStep').value)||1;
+  if(!expr||isNaN(st)||isNaN(en)){document.getElementById('rTable').textContent='Fill all fields';return;}
+  let out='';
+  for(let x=st;x<=en+1e-10;x+=sp){
+    try{
+      const v=new Function('x','"use strict";return ('+expr.replace(/\^/g,'**')+');')(x);
+      out+=`x = ${fmtN(parseFloat(x.toPrecision(8)))}  →  ${fmtN(v)}\n`;
+    }catch{out+=`x = ${x}  →  ERR\n`;}
+  }
+  document.getElementById('rTable').textContent=out||'No output';
+}
+
+// VECTOR
+function gv(id){return parseFloat(document.getElementById(id).value)||0;}
+function vOp(op){
+  const a=[gv('ax'),gv('ay'),gv('az')],b=[gv('bx'),gv('by'),gv('bz')];
+  let r='';
+  if(op==='add')r=`(${fmtN(a[0]+b[0])}, ${fmtN(a[1]+b[1])}, ${fmtN(a[2]+b[2])})`;
+  if(op==='sub')r=`(${fmtN(a[0]-b[0])}, ${fmtN(a[1]-b[1])}, ${fmtN(a[2]-b[2])})`;
+  if(op==='dot')r='A·B = '+fmtN(a[0]*b[0]+a[1]*b[1]+a[2]*b[2]);
+  if(op==='cross'){const cx=a[1]*b[2]-a[2]*b[1],cy=a[2]*b[0]-a[0]*b[2],cz=a[0]*b[1]-a[1]*b[0];r=`(${fmtN(cx)}, ${fmtN(cy)}, ${fmtN(cz)})`;}
+  if(op==='magA')r='|A| = '+fmtN(Math.sqrt(a[0]**2+a[1]**2+a[2]**2));
+  if(op==='magB')r='|B| = '+fmtN(Math.sqrt(b[0]**2+b[1]**2+b[2]**2));
+  if(op==='angle'){const dot=a[0]*b[0]+a[1]*b[1]+a[2]*b[2];const ma=Math.sqrt(a[0]**2+a[1]**2+a[2]**2);const mb=Math.sqrt(b[0]**2+b[1]**2+b[2]**2);if(ma===0||mb===0){r='Zero vector';} else{const ang=Math.acos(Math.max(-1,Math.min(1,dot/(ma*mb))));r=`θ = ${fmtN(ang*180/Math.PI)}° = ${fmtN(ang)} rad`;}}
+  document.getElementById('rVec').textContent=r;
+  const nv=parseFloat(r.split('=').pop());if(!isNaN(nv)){S.display=fmtN(nv);updDisp();}
+}
+
+// Ripple
+document.querySelectorAll('.btn').forEach(btn=>{
+  btn.addEventListener('mousedown',function(e){
+    const rp=document.createElement('span');rp.className='rip';
+    const rc=btn.getBoundingClientRect();
+    rp.style.left=(e.clientX-rc.left-10)+'px';rp.style.top=(e.clientY-rc.top-10)+'px';
+    btn.appendChild(rp);setTimeout(()=>rp.remove(),440);
+  });
+});
+
+// Keyboard
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('modalBg').classList.contains('show'))return;
+  const k=e.key;
+  if(k>='0'&&k<='9'){nIn(k);return;}
+  if(k==='.'){nDot();return;}
+  if(k==='+'){oIn('+');return;}
+  if(k==='-'){oIn('−');return;}
+  if(k==='*'){oIn('×');return;}
+  if(k==='/'){e.preventDefault();oIn('÷');return;}
+  if(k==='('||k===')'){oIn(k);return;}
+  if(k==='^'){oIn('^');return;}
+  if(k==='Enter'||k==='='){doCalc();return;}
+  if(k==='Backspace'){doDEL();return;}
+  if(k==='Escape'){doAC();return;}
+  if(k==='s'){doF('sin');return;}
+  if(k==='c'){doF('cos');return;}
+  if(k==='t'){doF('tan');return;}
+  if(k==='l'){doF('log');return;}
+  if(k==='n'){doF('ln');return;}
+  if(k==='r'){oIn('√(');return;}
+  if(k==='%'){doF('pct');return;}
+  if(k==='!'){doF('fact');return;}
+});
+
+updDisp();
+</script>
+</body>
+</html>
